@@ -216,7 +216,7 @@ const Projects = () => {
           { text: "Forge Project", onClick: handleSubmit, className: "SubmitButton", disabled: isLoading },
           { text: "Clear Form", onClick: handleClear, className: "ClearButton" },
         ]}
-        gridClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-2"
+        gridClass="grid-cols-1 md:grid-cols-3 lg:grid-cols-4"
       />
 
       <div className="my-6">

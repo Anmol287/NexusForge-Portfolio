@@ -4,20 +4,47 @@ import { revalidatePath } from "next/cache";
 import { prisma as db } from "./prisma";
 
 /**
- * Ye file humara "Server-side Controller" hai. 
+ * Ye file humara "Server-side Controller" hai.
  * Isme 'as any' use kiya hai taaki Prisma models ko dynamically access kiya ja sake.
  */
 
 // 1. READ (with Pagination)
-export async function getAllRecords(model: string, page: number = 0, limit: number = 10) {
+export async function getAllRecords(
+  model: string,
+  page: number = 0,
+  limit: number = 10,
+  filters: Record<string, any>,
+) {
   try {
+    const whereClause: any = {};
+    //search logic
+    Object.keys(filters).forEach((key) => {
+      const value = filters[key];
+
+      // Sirf unhi fields ko handle karenge jinme user ne kuch bhara/select kiya hai
+      if (value !== undefined && value !== null && value !== "") {
+        // Agar value string hai (like name, title, description), toh SEARCH mode
+        if (typeof value === "string") {
+          whereClause[key] = {
+            contains: value,
+            mode: "insensitive", // Case (Capital/Small) ki tension khatam
+          };
+        } else {
+          // Agar value dropdown/boolean hai, toh EXACT MATCH mode
+          whereClause[key] = value;
+        }
+      }
+    });
+
+    // db call
     const [data, total] = await Promise.all([
       (db as any)[model].findMany({
+        where: whereClause,
         skip: page * limit,
         take: limit,
         orderBy: { createdAt: "desc" },
       }),
-      (db as any)[model].count(),
+      (db as any)[model].count({ where: whereClause }),
     ]);
     return { data, total, success: true };
   } catch (error) {
