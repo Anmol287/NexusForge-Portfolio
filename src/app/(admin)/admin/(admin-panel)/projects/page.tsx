@@ -1,11 +1,11 @@
 "use client";
-
 import InputWithButtons from "@/components/admin/shared/InputWithButtons";
 import ReusableTable, { TableColumn } from "@/components/admin/shared/ReusableTable";
+import { useResources } from "@/hooks/useResources";
 import { Edit, Trash2 } from "lucide-react";
-import { useState } from "react";
 
-interface Project {
+// Shape of data coming FROM the database (used in the table)
+interface TResTable {
   id: string;
   thumbnail: string;
   projectName: string;
@@ -17,7 +17,20 @@ interface Project {
   githubUrl: string;
 }
 
-const initialState = {
+interface TResForm {
+  projectName: string;
+  slug: string;
+  category: string;
+  shortDesc: string;
+  description: string;
+  githubUrl: string;
+  liveUrl: string;
+  technologies: string[];
+  isFeatured: string;
+  thumbnail: File | null;
+}
+
+const initialState: TResForm = {
   projectName: "",
   slug: "",
   category: "",
@@ -25,20 +38,31 @@ const initialState = {
   description: "",
   githubUrl: "",
   liveUrl: "",
-  technologies: [] as string[],
+  technologies: [],
   isFeatured: "No",
-  thumbnail: null as File | null,
+  thumbnail: null,
 };
 
 const Projects = () => {
-  const [formData, setFormData] = useState(initialState);
+  const {
+    formData,
+    setFormData,
+    // tableData,
+    handleInputChange,
+    handleFileChange,
+    handleClear,
+    handleEdit,
+    // handleRemove,
+    handleSubmit,
+    pagination,
+    handleChangePage,
+    handleChangeRowsPerPage,
+    isLoading,
+    // isSaving,
+    // isEditing,
+  } = useResources<TResForm, TResTable>("project", initialState, "/admin/projects");
 
-  const [pagination, setPagination] = useState({
-    page: 0,
-    rowsPerPage: 50,
-    totalItems: 0,
-  });
-  const [tableData, settableData] = useState<Project[]>([
+ const dummyData=[
     {
       id: "1",
       thumbnail: "",
@@ -50,49 +74,21 @@ const Projects = () => {
       liveUrl: "",
       githubUrl: "",
     },
-  ]);
+  ];
 
-  const handleChangePage = (_event: unknown, newPage: number) => {
-    setPagination((prev) => ({ ...prev, page: newPage }));
-  };
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setPagination((prev) => ({
-      ...prev,
-      page: 0,
-      rowsPerPage: parseInt(event.target.value, 10),
-    }));
-  };
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prevFormData) => ({ ...prevFormData, [name]: value }));
-  };
-  const handleFileChange = (file: File) => {
-    setFormData((prev) => ({ ...prev, thumbnail: file }));
-    // Tip: Agar preview dikhana hai toh yahan URL.createObjectURL(file) use kar sakte ho
-  };
-
-  const handleClear = () => {
-    setFormData(initialState);
-    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-    if (fileInput) fileInput.value = "";
-  };
-
-  const handleSubmit = () => {};
-
-  const columns: TableColumn<Project>[] = [
+  const columns: TableColumn<TResTable>[] = [
     { header: "Sr.", accessor: "id" },
     { header: "Preview", accessor: "thumbnail", type: "image", width: 80 },
     { header: "Project Name", accessor: "projectName", width: 200 },
     {
       header: "Category",
-      accessor: (row: Project) => (
+      accessor: (row: TResTable) => (
         <span className="capitalize bg-gray-800 px-2 py-1 rounded text-[10px] text-gray-400">{row.category}</span>
       ),
     },
     {
       header: "Featured",
-      accessor: (row: Project) => (
+      accessor: (row: TResTable) => (
         <span
           className={`px-2 py-1 rounded-full text-[10px] font-bold ${
             row.isFeatured === "Yes" ? "bg-green-500/10 text-green-500" : "bg-red-500/10 text-red-500"
@@ -104,27 +100,22 @@ const Projects = () => {
     },
     {
       header: "Actions",
-      accessor: (row: Project) => (
+      accessor: (row: TResTable) => (
         <div className="flex gap-3">
-          <button 
-          // onClick={() => handleEdit(row)} 
-          className="text-blue-500 hover:text-blue-400 transition-colors">
+          <button onClick={() => handleEdit(row)} className="text-blue-500 hover:text-blue-400 transition-colors">
             <Edit size={16} />
           </button>
-          <button 
-          // onClick={() => handleDelete(row.id)} 
-          className="text-gray-600 hover:text-red-500 transition-colors">
+          <button
+            // onClick={() => remove(row.id)}
+            className="text-gray-600 hover:text-red-500 transition-colors"
+          >
             <Trash2 size={16} />
           </button>
         </div>
       ),
       width: 120,
-    }
+    },
   ];
-
-  //  useEffect(() => {
-  //   fetchReport();
-  // }, [pagination.page, pagination.rowsPerPage, searchParams]);
 
   return (
     <div>
@@ -144,6 +135,7 @@ const Projects = () => {
                 .toLowerCase()
                 .replace(/\s+/g, "-")
                 .replace(/[^\w-]+/g, "");
+
               setFormData((prev) => ({ ...prev, projectName: title, slug }));
             },
           },
@@ -208,7 +200,7 @@ const Projects = () => {
             name: "thumbnail",
             type: "file",
             accept: "image/*",
-            onFileChange: handleFileChange, // Aapka image handler function
+            onFileChange: handleFileChange,
           },
           {
             label: "Full Description / Case Study",
@@ -221,14 +213,16 @@ const Projects = () => {
           },
         ]}
         buttons={[
-          { text: "Forge Project", onClick: handleSubmit, className: "SubmitButton" },
+          { text: "Forge Project", onClick: handleSubmit, className: "SubmitButton", disabled: isLoading },
           { text: "Clear Form", onClick: handleClear, className: "ClearButton" },
         ]}
-        gridClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-2" // Isse layout clean dikhega
+        gridClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-2"
       />
+
       <div className="my-6">
         <ReusableTable
-          data={tableData}
+          // data={tableData}
+          data={dummyData}
           columns={columns}
           keyExtractor={(item) => item.id}
           pagination={pagination}
