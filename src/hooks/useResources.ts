@@ -78,16 +78,17 @@ export function useResources<TForm, TTable = any>(modelName: string, initialStat
   };
 
   const handleRemove = (id: string) => {
-    if (confirm("Bhai, pakka udaana hai ye record?")) {
-      deleteMutation.mutate(id);
-    }
+    // if (confirm("Bhai, pakka udaana hai ye record?")) {
+    // }
+    deleteMutation.mutate(id);
   };
 
-  const handleSubmit = () => {
-    saveMutation.mutate(formData);
+  const handleSubmit = async (data?: TForm) => {
+    const finalPayload = data || formData;
+    saveMutation.mutate(finalPayload);
   };
 
-  const handleSearch = (filters:Record<string, any>) => {
+  const handleSearch = (filters: Record<string, any>) => {
     setFilters(filters);
     setPagination((prev) => ({ ...prev, page: 0 }));
   };

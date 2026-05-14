@@ -58,9 +58,13 @@ export async function createRecord(model: string, data: any, path: string) {
   try {
     const result = await (db as any)[model].create({ data });
     revalidatePath(path);
-    return { success: true, data: result };
+    return { success: true, 
+      // message: "Created successfully! 🚀", 
+      data: result };
   } catch (error) {
-    return { success: false, error: "Creation failed" };
+    return { success: false, 
+      // message: "Failed to create! ❌", 
+      error: "error" };
   }
 }
 

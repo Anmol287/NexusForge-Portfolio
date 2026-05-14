@@ -2,7 +2,8 @@
 import InputWithButtons from "@/components/admin/shared/InputWithButtons";
 import ReusableTable, { TableColumn } from "@/components/admin/shared/ReusableTable";
 import { useResources } from "@/hooks/useResources";
-import { Edit, Trash2 } from "lucide-react";
+import { uploadFile } from "@/lib/storage";
+import { Trash2 } from "lucide-react";
 
 // Shape of data coming FROM the database (used in the table)
 interface TResTable {
@@ -47,12 +48,12 @@ const Projects = () => {
   const {
     formData,
     setFormData,
-    // tableData,
+    tableData,
     handleInputChange,
     handleFileChange,
     handleClear,
-    handleEdit,
-    // handleRemove,
+    // handleEdit,
+    handleRemove,
     handleSubmit,
     pagination,
     handleChangePage,
@@ -62,20 +63,6 @@ const Projects = () => {
     // isEditing,
   } = useResources<TResForm, TResTable>("project", initialState, "/admin/projects");
 
- const dummyData=[
-    {
-      id: "1",
-      thumbnail: "",
-      projectName: "NexusForge Portfolio",
-      category: "Full Stack",
-      technologies: ["Next.js", "Tailwind", "Prisma"],
-      isFeatured: "Yes",
-      description: "A premium developer portfolio built with Next.js 15 and Prisma.",
-      liveUrl: "",
-      githubUrl: "",
-    },
-  ];
-
   const columns: TableColumn<TResTable>[] = [
     { header: "Sr.", accessor: "id" },
     { header: "Preview", accessor: "thumbnail", type: "image", width: 80 },
@@ -83,7 +70,24 @@ const Projects = () => {
     {
       header: "Category",
       accessor: (row: TResTable) => (
-        <span className="capitalize bg-gray-800 px-2 py-1 rounded text-[10px] text-gray-400">{row.category}</span>
+        <span className="capitalize bg-gray-800 px-2 py-1 rounded text-[10px] text-gray-400">
+          {row.category}
+        </span>
+      ),
+    },
+    {
+      header: "Technologies",
+      accessor: (row: TResTable) => (
+        <div className="flex flex-wrap gap-1.5">
+          {row.technologies.map((tech, idx) => (
+            <span
+              key={idx}
+              className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
       ),
     },
     {
@@ -101,21 +105,47 @@ const Projects = () => {
     {
       header: "Actions",
       accessor: (row: TResTable) => (
-        <div className="flex gap-3">
-          <button onClick={() => handleEdit(row)} className="text-blue-500 hover:text-blue-400 transition-colors">
-            <Edit size={16} />
-          </button>
+        <div className="flex items-center justify-center">
           <button
-            // onClick={() => remove(row.id)}
+            onClick={() => handleRemove(row.id)}
             className="text-gray-600 hover:text-red-500 transition-colors"
           >
-            <Trash2 size={16} />
+            <Trash2 size={20} />
           </button>
         </div>
       ),
       width: 120,
     },
   ];
+
+  const handleForge = async () => {
+    if (isLoading) return;
+    console.log("Current Form Data:", formData);
+    let finalThumbnailUrl = (formData as any).thumbnail;
+
+    try {
+      // 1. Agar thumbnail ek File object hai (matlab user ne nayi image select ki hai)
+      if (formData.thumbnail instanceof File) {
+        const uploadedUrl = await uploadFile(formData.thumbnail, "projects");
+        if (uploadedUrl) {
+          finalThumbnailUrl = uploadedUrl;
+        } else {
+          return; // Agar upload fail hua toh aage mat badho
+        }
+      }
+
+      // 2. Final data prepare karo (technologies string/array handling)
+      const finalData = {
+        ...formData,
+        thumbnail: finalThumbnailUrl,
+      };
+
+      // 3. Final call to useResources handleSubmit
+      handleSubmit(finalData);
+    } catch (error) {
+      console.error("Error in handleForge:", error);
+    }
+  };
 
   return (
     <div>
@@ -159,6 +189,14 @@ const Projects = () => {
               { label: "UI/UX", value: "uiux" },
             ],
             onChange: handleInputChange,
+          },
+          {
+            label: "Technologies (Press Enter)",
+            name: "technologies",
+            type: "tags",
+            value: formData.technologies,
+            placeholder: "React, Nextjs...",
+            onTagsChange: (tags) => setFormData((prev) => ({ ...prev, technologies: tags })),
           },
           {
             label: "Featured?",
@@ -213,7 +251,7 @@ const Projects = () => {
           },
         ]}
         buttons={[
-          { text: "Forge Project", onClick: handleSubmit, className: "SubmitButton", disabled: isLoading },
+          { text: "Forge Project", onClick: handleForge, className: "SubmitButton", disabled: isLoading },
           { text: "Clear Form", onClick: handleClear, className: "ClearButton" },
         ]}
         gridClass="grid-cols-1 md:grid-cols-3 lg:grid-cols-4"
@@ -221,8 +259,7 @@ const Projects = () => {
 
       <div className="my-6">
         <ReusableTable
-          // data={tableData}
-          data={dummyData}
+          data={tableData}
           columns={columns}
           keyExtractor={(item) => item.id}
           pagination={pagination}

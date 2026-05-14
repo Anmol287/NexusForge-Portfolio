@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { ChevronDown, Check, Loader2 } from "lucide-react"; // Icons for premium feel
+import { ChevronDown, Check, Loader2, X } from "lucide-react"; // Icons for premium feel
 
 // --- Types & Interfaces ---
 export interface FieldOption {
@@ -9,7 +9,17 @@ export interface FieldOption {
 }
 
 export interface Field {
-  type: "text" | "dropdown" | "file" | "date" | "multiselect" | "tel" | "number" | "textarea" | "password";
+  type:
+    | "text"
+    | "dropdown"
+    | "file"
+    | "date"
+    | "multiselect"
+    | "tel"
+    | "number"
+    | "textarea"
+    | "password"
+    | "tags";
   name: string;
   label: string;
   placeholder?: string;
@@ -25,6 +35,7 @@ export interface Field {
   maxLength?: number;
   required?: boolean;
   disabledInput?: boolean;
+  onTagsChange?: (tags: string[]) => void;
 }
 
 interface ButtonProps {
@@ -42,7 +53,10 @@ interface InputWithButtonsProps {
 }
 
 // --- MultiSelect Sub-Component ---
-const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> = ({ field, inputFieldClass }) => {
+const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> = ({
+  field,
+  inputFieldClass,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const selectedValues = (field.value as string[]) || [];
@@ -73,10 +87,13 @@ const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> =
           {selectedValues.length === 0
             ? field.placeholder || "Select options"
             : selectedValues.length === 1
-            ? field.options?.find((o) => o.value === selectedValues[0])?.label
-            : `${selectedValues.length} items selected`}
+              ? field.options?.find((o) => o.value === selectedValues[0])?.label
+              : `${selectedValues.length} items selected`}
         </span>
-        <ChevronDown size={16} className={`text-gray-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown
+          size={16}
+          className={`text-gray-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+        />
       </button>
 
       {isOpen && field.options && (
@@ -90,12 +107,18 @@ const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> =
                   onClick={() => handleOptionToggle(option.value as string)}
                   className="flex items-center px-4 py-2.5 hover:bg-white/5 cursor-pointer transition-colors group"
                 >
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center mr-3 transition-all ${
-                    isSelected ? "bg-blue-600 border-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]" : "border-gray-700 group-hover:border-gray-500"
-                  }`}>
+                  <div
+                    className={`w-4 h-4 rounded border flex items-center justify-center mr-3 transition-all ${
+                      isSelected
+                        ? "bg-blue-600 border-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]"
+                        : "border-gray-700 group-hover:border-gray-500"
+                    }`}
+                  >
                     {isSelected && <Check size={12} className="text-white stroke-3" />}
                   </div>
-                  <span className={`text-sm ${isSelected ? "text-blue-400 font-semibold" : "text-gray-400"}`}>{option.label}</span>
+                  <span className={`text-sm ${isSelected ? "text-blue-400 font-semibold" : "text-gray-400"}`}>
+                    {option.label}
+                  </span>
                 </div>
               );
             })}
@@ -108,12 +131,12 @@ const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> =
 
 // --- Main Component ---
 const InputWithButtons: React.FC<InputWithButtonsProps> = ({ fields, buttons, gridClass, inputBOClass }) => {
-  
   // Dynamic Ring & Border Colors based on inputBOClass (Pink vs Blue)
   const themeColor = inputBOClass ? "pink" : "blue";
-  const focusStyles = themeColor === "pink" 
-    ? "focus:ring-pink-500/20 focus:border-pink-500/50 focus:shadow-[0_0_20px_rgba(236,72,153,0.15)]"
-    : "focus:ring-blue-500/20 focus:border-blue-500/50 focus:shadow-[0_0_20px_rgba(59,130,246,0.15)]";
+  const focusStyles =
+    themeColor === "pink"
+      ? "focus:ring-pink-500/20 focus:border-pink-500/50 focus:shadow-[0_0_20px_rgba(236,72,153,0.15)]"
+      : "focus:ring-blue-500/20 focus:border-blue-500/50 focus:shadow-[0_0_20px_rgba(59,130,246,0.15)]";
 
   const inputFieldClass = `
     w-full h-11 px-4 py-2 
@@ -138,8 +161,59 @@ const InputWithButtons: React.FC<InputWithButtonsProps> = ({ fields, buttons, gr
               {field.label}
               {field.required && <span className="text-red-500 ml-1">*</span>}
             </label>
-
-            {field.type === "multiselect" ? (
+            {/* --- NEW TAGS INPUT LOGIC --- */}
+            {field.type === "tags" ? (
+              <div
+                className={`${inputFieldClass} h-auto min-h-[44px] flex flex-wrap items-center gap-2 py-2`}
+              >
+                {/* Render Badges */}
+                {Array.isArray(field.value) &&
+                  field.value.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="flex items-center gap-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider"
+                    >
+                      {tag}
+                      <X
+                        size={12}
+                        className="cursor-pointer hover:text-red-400 transition-colors"
+                        onClick={() => {
+                          const updated = (field.value as string[]).filter((_, i) => i !== idx);
+                          if (field.onTagsChange) field.onTagsChange(updated);
+                        }}
+                      />
+                    </span>
+                  ))}
+                {/* Input for adding new tag */}
+                <input
+                  type="text"
+                  placeholder={field.value && (field.value as string[]).length > 0 ? "" : field.placeholder}
+                  className="bg-transparent border-none outline-none flex-1 min-w-[60px] text-sm text-gray-200"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const val = e.currentTarget.value.trim();
+                      if (val && field.onTagsChange) {
+                        const currentTags = (field.value as string[]) || [];
+                        if (!currentTags.includes(val)) {
+                          field.onTagsChange([...currentTags, val]);
+                        }
+                        e.currentTarget.value = "";
+                      }
+                    } else if (
+                      e.key === "Backspace" &&
+                      e.currentTarget.value === "" &&
+                      (field.value as string[]).length > 0
+                    ) {
+                      // Backspace se last tag delete karne ka feature
+                      const updated = [...(field.value as string[])];
+                      updated.pop();
+                      if (field.onTagsChange) field.onTagsChange(updated);
+                    }
+                  }}
+                />
+              </div>
+            ) : field.type === "multiselect" ? (
               <MultiSelectDropdown field={field} inputFieldClass={inputFieldClass} />
             ) : field.type === "textarea" ? (
               <textarea
@@ -160,11 +234,35 @@ const InputWithButtons: React.FC<InputWithButtonsProps> = ({ fields, buttons, gr
                   disabled={field.disabledInput}
                   className={`${inputFieldClass} appearance-none cursor-pointer`}
                 >
-                  {field.placeholder && <option value="" disabled className="bg-black">{field.placeholder}</option>}
-                  {field.options?.map((opt, i) => <option key={i} value={opt.value} className="bg-black text-white">{opt.label}</option>)}
+                  {field.placeholder && (
+                    <option value="" disabled className="bg-black">
+                      {field.placeholder}
+                    </option>
+                  )}
+                  {field.options?.map((opt, i) => (
+                    <option key={i} value={opt.value} className="bg-black text-white">
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
-                <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+                <ChevronDown
+                  size={16}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
+                />
               </div>
+            ) : field.type === "file" ? (
+              <input
+                type="file"
+                accept={field.accept}
+                disabled={field.disabledInput}
+                className={`${inputFieldClass} pt-2`} // pt-2 for alignment
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && field.onFileChange) {
+                    field.onFileChange(file);
+                  }
+                }}
+              />
             ) : (
               <input
                 type={field.type}
