@@ -62,7 +62,7 @@ function ReusableTable<T>({
           </div>
         );
       }
-      return <span className="text-gray-300">{value}</span>;
+      return <span className="text-slate-800 dark:text-slate-300">{value}</span>;
     },
   }));
 
@@ -110,7 +110,7 @@ function ReusableTable<T>({
         </div>
       )}
 
-      <div style={{ height: gridHeight, width: "100%" }} className="bg-[#0a0a0a] rounded-2xl border border-gray-900 overflow-hidden">
+      <div style={{ height: gridHeight, width: "100%" }} className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border)] overflow-hidden transition-all duration-300 shadow-sm dark:shadow-none">
         <DataGrid
           rows={data.map((item, index) => ({ ...item, id: keyExtractor(item, index) }))}
           columns={gridColumns}
@@ -134,12 +134,13 @@ function ReusableTable<T>({
             backgroundColor: "transparent",
             // 1. Header Styling (Ultra Clean)
             "& .MuiDataGrid-columnHeaders": {
-              backgroundColor: "#0a0a0a",
-              borderBottom: "1px solid #1a1a1a",
+              backgroundColor: "var(--card-bg)",
+              borderBottom: "1px solid var(--border)",
               minHeight: "56px !important",
             },
             "& .MuiDataGrid-columnHeader": {
-              color: "#6b7280", // Muted gray
+              color: "var(--foreground)", // Theme color
+              opacity: 0.6,
               fontSize: "11px",
               fontWeight: "700",
               textTransform: "uppercase",
@@ -153,18 +154,19 @@ function ReusableTable<T>({
             "& .MuiDataGrid-row": {
               transition: "background-color 0.2s ease",
               "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.02) !important", // Very subtle hover
+                backgroundColor: "var(--hover-bg) !important", // Dynamic theme hover
               },
               "&.Mui-selected": {
-                backgroundColor: "rgba(59, 130, 246, 0.05) !important", // Light blue tint
+                backgroundColor: "rgba(59, 130, 246, 0.08) !important", // Light blue tint
                 "&:hover": {
-                  backgroundColor: "rgba(59, 130, 246, 0.08) !important",
+                  backgroundColor: "rgba(59, 130, 246, 0.12) !important",
                 },
               },
             },
             "& .MuiDataGrid-cell": {
-              borderColor: "#1a1a1a !important",
-              color: "#d1d5db", // Readable light gray
+              borderColor: "var(--border) !important",
+              color: "var(--foreground)",
+              opacity: 0.85,
               fontSize: "14px",
               padding: "16px",
               display: "flex",
@@ -177,7 +179,7 @@ function ReusableTable<T>({
 
             // 3. Checkbox & Selection
             "& .MuiCheckbox-root": {
-              color: "#374151",
+              color: "var(--border)",
               transform: "scale(0.9)",
             },
             "& .Mui-checked": {
@@ -186,16 +188,18 @@ function ReusableTable<T>({
 
             // 4. Footer & Pagination
             "& .MuiDataGrid-footerContainer": {
-              borderTop: "1px solid #1a1a1a",
-              backgroundColor: "#050505",
+              borderTop: "1px solid var(--border)",
+              backgroundColor: "var(--footer-bg)",
               minHeight: "48px !important",
             },
             "& .MuiTablePagination-root": {
-              color: "#6b7280",
+              color: "var(--foreground)",
+              opacity: 0.7,
               fontSize: "12px",
             },
             "& .MuiTablePagination-selectIcon": {
-              color: "#6b7280",
+              color: "var(--foreground)",
+              opacity: 0.7,
             },
 
             // 5. Custom Effects (Blur)
@@ -218,11 +222,12 @@ function ReusableTable<T>({
               backgroundColor: "transparent",
             },
             "& ::-webkit-scrollbar-thumb": {
-              backgroundColor: "#1a1a1a",
+              backgroundColor: "var(--border)",
               borderRadius: "10px",
             },
             "& ::-webkit-scrollbar-thumb:hover": {
-              backgroundColor: "#262626",
+              backgroundColor: "var(--foreground)",
+              opacity: 0.2,
             },
           }}
         />

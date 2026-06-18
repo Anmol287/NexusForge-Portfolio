@@ -8,6 +8,15 @@ import { prisma as db } from "./prisma";
  * Isme 'as any' use kiya hai taaki Prisma models ko dynamically access kiya ja sake.
  */
 
+const VALID_MODELS = ["project", "skill", "message", "admin"] as const;
+type ValidModel = typeof VALID_MODELS[number];
+
+function validateModel(model: string): asserts model is ValidModel {
+  if (!VALID_MODELS.includes(model as any)) {
+    throw new Error(`Unauthorized or invalid model: ${model}`);
+  }
+}
+
 // 1. READ (with Pagination)
 export async function getAllRecords(
   model: string,
@@ -15,6 +24,7 @@ export async function getAllRecords(
   limit: number = 10,
   filters: Record<string, any>,
 ) {
+  validateModel(model);
   try {
     const whereClause: any = {};
     //search logic
@@ -55,6 +65,7 @@ export async function getAllRecords(
 
 // 2. CREATE
 export async function createRecord(model: string, data: any, path: string) {
+  validateModel(model);
   try {
     const result = await (db as any)[model].create({ data });
     revalidatePath(path);
@@ -70,6 +81,7 @@ export async function createRecord(model: string, data: any, path: string) {
 
 // 3. UPDATE
 export async function updateRecord(model: string, id: string, data: any, path: string) {
+  validateModel(model);
   try {
     const result = await (db as any)[model].update({
       where: { id },
@@ -84,6 +96,7 @@ export async function updateRecord(model: string, id: string, data: any, path: s
 
 // 4. DELETE
 export async function deleteRecord(model: string, id: string, path: string) {
+  validateModel(model);
   try {
     await (db as any)[model].delete({ where: { id } });
     revalidatePath(path);

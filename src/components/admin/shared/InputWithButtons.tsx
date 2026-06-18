@@ -83,7 +83,7 @@ const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> =
         onClick={() => setIsOpen(!isOpen)}
         className={`${inputFieldClass} flex items-center justify-between text-left transition-all duration-300 group`}
       >
-        <span className={`truncate ${selectedValues.length === 0 ? "text-gray-500" : "text-gray-200"}`}>
+        <span className={`truncate ${selectedValues.length === 0 ? "text-slate-400 dark:text-gray-500" : "text-slate-800 dark:text-gray-200"}`}>
           {selectedValues.length === 0
             ? field.placeholder || "Select options"
             : selectedValues.length === 1
@@ -92,12 +92,12 @@ const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> =
         </span>
         <ChevronDown
           size={16}
-          className={`text-gray-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+          className={`text-slate-400 dark:text-gray-500 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
       {isOpen && field.options && (
-        <div className="absolute z-50 mt-2 w-full bg-[#0a0a0a] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl rounded-xl py-2 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute z-50 mt-2 w-full bg-[var(--card-bg)] border border-slate-200 dark:border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl rounded-xl py-2 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
           <div className="max-h-60 overflow-y-auto custom-scrollbar">
             {field.options.map((option, i) => {
               const isSelected = selectedValues.includes(option.value as string);
@@ -105,18 +105,18 @@ const MultiSelectDropdown: React.FC<{ field: Field; inputFieldClass: string }> =
                 <div
                   key={i}
                   onClick={() => handleOptionToggle(option.value as string)}
-                  className="flex items-center px-4 py-2.5 hover:bg-white/5 cursor-pointer transition-colors group"
+                  className="flex items-center px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition-colors group"
                 >
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center mr-3 transition-all ${
                       isSelected
                         ? "bg-blue-600 border-blue-600 shadow-[0_0_10px_rgba(37,99,235,0.4)]"
-                        : "border-gray-700 group-hover:border-gray-500"
+                        : "border-slate-300 dark:border-gray-700 group-hover:border-slate-400 dark:group-hover:border-gray-500"
                     }`}
                   >
                     {isSelected && <Check size={12} className="text-white stroke-3" />}
                   </div>
-                  <span className={`text-sm ${isSelected ? "text-blue-400 font-semibold" : "text-gray-400"}`}>
+                  <span className={`text-sm ${isSelected ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-slate-600 dark:text-gray-400"}`}>
                     {option.label}
                   </span>
                 </div>
@@ -140,11 +140,11 @@ const InputWithButtons: React.FC<InputWithButtonsProps> = ({ fields, buttons, gr
 
   const inputFieldClass = `
     w-full h-11 px-4 py-2 
-    text-gray-200 bg-white/[0.03] 
-    border border-white/10 rounded-xl 
-    placeholder:text-gray-600 
+    text-slate-800 dark:text-gray-200 bg-slate-100/50 dark:bg-white/[0.03] 
+    border border-slate-200 dark:border-white/10 rounded-xl 
+    placeholder:text-slate-400 dark:placeholder:text-gray-600 
     transition-all duration-300 ease-in-out
-    hover:bg-white/[0.06] hover:border-white/20
+    hover:bg-slate-200/50 dark:hover:bg-white/[0.06] hover:border-slate-300 dark:hover:border-white/20
     focus:outline-none focus:ring-4 ${focusStyles}
     disabled:opacity-50 disabled:cursor-not-allowed
   `;
@@ -188,7 +188,7 @@ const InputWithButtons: React.FC<InputWithButtonsProps> = ({ fields, buttons, gr
                 <input
                   type="text"
                   placeholder={field.value && (field.value as string[]).length > 0 ? "" : field.placeholder}
-                  className="bg-transparent border-none outline-none flex-1 min-w-[60px] text-sm text-gray-200"
+                  className="bg-transparent border-none outline-none flex-1 min-w-[60px] text-sm text-slate-800 dark:text-gray-200"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
@@ -235,12 +235,12 @@ const InputWithButtons: React.FC<InputWithButtonsProps> = ({ fields, buttons, gr
                   className={`${inputFieldClass} appearance-none cursor-pointer`}
                 >
                   {field.placeholder && (
-                    <option value="" disabled className="bg-black">
+                    <option value="" disabled className="bg-[var(--card-bg)] text-slate-500 dark:text-gray-500">
                       {field.placeholder}
                     </option>
                   )}
                   {field.options?.map((opt, i) => (
-                    <option key={i} value={opt.value} className="bg-black text-white">
+                    <option key={i} value={opt.value} className="bg-[var(--card-bg)] text-slate-800 dark:text-white">
                       {opt.label}
                     </option>
                   ))}

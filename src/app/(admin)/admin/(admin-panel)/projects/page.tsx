@@ -70,7 +70,7 @@ const Projects = () => {
     {
       header: "Category",
       accessor: (row: TResTable) => (
-        <span className="capitalize bg-gray-800 px-2 py-1 rounded text-[10px] text-gray-400">
+        <span className="capitalize bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md text-[10px] font-semibold text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50 transition-colors">
           {row.category}
         </span>
       ),
@@ -82,7 +82,7 @@ const Projects = () => {
           {row.technologies.map((tech, idx) => (
             <span
               key={idx}
-              className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
+              className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider"
             >
               {tech}
             </span>
@@ -108,7 +108,7 @@ const Projects = () => {
         <div className="flex items-center justify-center">
           <button
             onClick={() => handleRemove(row.id)}
-            className="text-gray-600 hover:text-red-500 transition-colors"
+            className="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
           >
             <Trash2 size={20} />
           </button>
