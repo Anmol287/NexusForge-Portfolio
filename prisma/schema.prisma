@@ -17,19 +17,19 @@ model admin {
 }
 
 model Project {
-  id           String   @id @default(cuid()) // Unique ID (Auto-generated)
-  projectName  String
-  slug         String   @unique             // URL ke liye (e.g. nexus-forge)
-  category     String                       // Full Stack, Frontend, etc.
-  shortDesc    String?                      // Card par dikhane ke liye
-  description  String?  @db.Text            // Detail description (Long text)
-  thumbnail    String?                      // Cloudinary URL store hoga yahan
+  id           String   @id @default(cuid())
+  description  String?
   githubUrl    String?
   liveUrl      String?
-  technologies String[]                     // Array of strings (Next.js, Prisma, etc.)
-  isFeatured   String   @default("No")      // Yes/No logic
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  category     String
+  isFeatured   String   @default("No")
+  projectName  String
+  shortDesc    String?
+  slug         String   @unique
+  technologies String[]
+  thumbnail    String?
 }
 
 model Skill {
@@ -37,8 +37,8 @@ model Skill {
   name      String   @unique
   category  String
   icon      String?
-  level     Int?     @default(0)
   createdAt DateTime @default(now())
+  level     Int?     @default(0)
   updatedAt DateTime @updatedAt
 }
 
@@ -46,8 +46,8 @@ model Message {
   id        String   @id @default(cuid())
   name      String
   email     String
-  subject   String?
   content   String
-  status    String   @default("Unread")
   createdAt DateTime @default(now())
+  status    String   @default("Unread")
+  subject   String?
 }
