@@ -2,7 +2,6 @@ import { Profile } from "@/generated/prisma";
 import FadeIn from "./FadeIn";
 import MagneticButton from "./MagneticButton";
 import { Github, Linkedin, Twitter, Download, ArrowRight, Mail } from "lucide-react";
-import Image from "next/image";
 
 export default function HeroSection({ profile }: { profile: Profile }) {
   return (
@@ -75,7 +74,7 @@ export default function HeroSection({ profile }: { profile: Profile }) {
                 <Twitter className="w-6 h-6" />
               </a>
             )}
-            <a href="mailto:contact@nexusforge.dev" className="text-slate-500 hover:text-pink-500 dark:text-slate-400 dark:hover:text-pink-400 transition-colors p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-full">
+            <a href={`mailto:${profile.email}`} className="text-slate-500 hover:text-pink-500 dark:text-slate-400 dark:hover:text-pink-400 transition-colors p-2 hover:bg-slate-100 dark:hover:bg-white/10 rounded-full">
               <Mail className="w-6 h-6" />
             </a>
           </FadeIn>

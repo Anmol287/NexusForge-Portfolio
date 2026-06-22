@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useAnimation } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import FadeIn from "./FadeIn";
 
 interface SkillItem {
@@ -12,11 +12,21 @@ interface SkillItem {
 
 export default function SkillsCloud({ skills }: { skills: SkillItem[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   if (skills.length === 0) return null;
 
   return (
-    <section id="skills" className="py-24 relative overflow-hidden" ref={containerRef}>
+    <section id="skills" className="py-24 relative" ref={containerRef}>
       <div className="absolute inset-0 pointer-events-none bg-grid-slate-100 dark:bg-grid-slate-900/[0.04] bg-[bottom_1px_center]" />
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <FadeIn>
@@ -28,9 +38,9 @@ export default function SkillsCloud({ skills }: { skills: SkillItem[] }) {
           </div>
         </FadeIn>
 
-        <div className="flex flex-wrap justify-center gap-4 md:gap-6 relative min-h-[400px] items-center py-10">
+        <div className="flex flex-wrap justify-center gap-3 md:gap-6 relative min-h-[400px] items-center py-10">
           {skills.map((skill, idx) => (
-            <SkillBubble key={skill.id} skill={skill} idx={idx} containerRef={containerRef} />
+            <SkillBubble key={skill.id} skill={skill} idx={idx} containerRef={containerRef} dragEnabled={!isMobile} />
           ))}
         </div>
       </div>
@@ -38,7 +48,7 @@ export default function SkillsCloud({ skills }: { skills: SkillItem[] }) {
   );
 }
 
-function SkillBubble({ skill, idx, containerRef }: { skill: SkillItem; idx: number; containerRef: any }) {
+function SkillBubble({ skill, idx, containerRef, dragEnabled }: { skill: SkillItem; idx: number; containerRef: any; dragEnabled: boolean }) {
   const controls = useAnimation();
   
   const resumeFloating = () => {
@@ -71,6 +81,7 @@ function SkillBubble({ skill, idx, containerRef }: { skill: SkillItem; idx: numb
   }, [controls, idx]);
 
   const handleMouseEnter = () => {
+    if (!dragEnabled) return; // Don't scatter on mobile touch
     const randomX = (Math.random() - 0.5) * 80;
     const randomY = (Math.random() - 0.5) * 80;
     
@@ -83,20 +94,23 @@ function SkillBubble({ skill, idx, containerRef }: { skill: SkillItem; idx: numb
   };
 
   const handleMouseLeave = () => {
+    if (!dragEnabled) return;
     resumeFloating();
   };
 
   return (
     <motion.div
-      drag
+      drag={dragEnabled}
       dragConstraints={containerRef}
       dragElastic={0.2}
       initial={{ opacity: 0, scale: 0.8, y: 30 }}
       animate={controls}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      whileDrag={{ scale: 1.2, zIndex: 50, cursor: "grabbing" }}
-      className="group px-6 py-4 rounded-full bg-white dark:bg-slate-900/80 backdrop-blur-xl text-slate-800 dark:text-slate-200 font-bold text-lg flex items-center gap-3 border border-slate-200 dark:border-white/10 shadow-lg shadow-slate-200/50 dark:shadow-none select-none cursor-grab active:cursor-grabbing hover:border-pink-500/50 dark:hover:border-pink-500/50 transition-colors z-10 hover:z-50"
+      whileDrag={dragEnabled ? { scale: 1.2, zIndex: 50, cursor: "grabbing" } : undefined}
+      className={`group px-4 py-3 md:px-6 md:py-4 rounded-full bg-white dark:bg-slate-900/80 backdrop-blur-xl text-slate-800 dark:text-slate-200 font-bold text-sm md:text-lg flex items-center gap-2 md:gap-3 border border-slate-200 dark:border-white/10 shadow-lg shadow-slate-200/50 dark:shadow-none select-none z-10 hover:z-50 transition-colors ${
+        dragEnabled ? "cursor-grab active:cursor-grabbing hover:border-pink-500/50 dark:hover:border-pink-500/50" : ""
+      }`}
     >
       {skill.iconNode && (
         <div className="text-blue-600 dark:text-blue-400 group-hover:text-pink-500 transition-colors drop-shadow-sm pointer-events-none">

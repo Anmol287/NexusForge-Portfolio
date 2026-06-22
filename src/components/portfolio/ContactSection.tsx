@@ -67,7 +67,7 @@ export default function ContactSection({ email }: { email: string }) {
                 <div>
                   <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Location</h4>
                   <p className="text-slate-600 dark:text-slate-400">
-                    Available for Remote Work
+                    Noida
                   </p>
                 </div>
               </div>
