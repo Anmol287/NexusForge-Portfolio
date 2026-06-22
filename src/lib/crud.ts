@@ -2,13 +2,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { prisma as db } from "./prisma";
+import bcrypt from "bcryptjs";
 
 /**
  * Ye file humara "Server-side Controller" hai.
  * Isme 'as any' use kiya hai taaki Prisma models ko dynamically access kiya ja sake.
  */
 
-const VALID_MODELS = ["project", "skill", "message", "admin"] as const;
+const VALID_MODELS = ["profile", "education", "experience", "project", "skill", "message", "admin"] as const;
 type ValidModel = typeof VALID_MODELS[number];
 
 function validateModel(model: string): asserts model is ValidModel {
@@ -67,6 +68,9 @@ export async function getAllRecords(
 export async function createRecord(model: string, data: any, path: string) {
   validateModel(model);
   try {
+    if (model === "admin" && data.password) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
     const result = await (db as any)[model].create({ data });
     revalidatePath(path);
     return { success: true, 
@@ -75,7 +79,7 @@ export async function createRecord(model: string, data: any, path: string) {
   } catch (error) {
     return { success: false, 
       // message: "Failed to create! ❌", 
-      error: "error" };
+      error: `Error- ${error}` };
   }
 }
 
@@ -83,6 +87,9 @@ export async function createRecord(model: string, data: any, path: string) {
 export async function updateRecord(model: string, id: string, data: any, path: string) {
   validateModel(model);
   try {
+    if (model === "admin" && data.password) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
     const result = await (db as any)[model].update({
       where: { id },
       data,
@@ -90,7 +97,7 @@ export async function updateRecord(model: string, id: string, data: any, path: s
     revalidatePath(path);
     return { success: true, data: result };
   } catch (error) {
-    return { success: false, error: "Update failed" };
+    return { success: false, error: `Update Error- ${error}` };
   }
 }
 
@@ -102,6 +109,6 @@ export async function deleteRecord(model: string, id: string, path: string) {
     revalidatePath(path);
     return { success: true };
   } catch (error) {
-    return { success: false, error: "Deletion failed" };
+    return { success: false, error: `Deletion Error- ${error}` };
   }
 }

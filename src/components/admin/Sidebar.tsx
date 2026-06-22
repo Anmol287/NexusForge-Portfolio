@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Cpu, FolderKanban, LayoutDashboard, MessageSquare,
-  Settings, UserPlus, Hammer, ChevronDown, LogOut,
+  Settings, UserPlus, User, ChevronDown, LogOut,
   FileText,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,8 +22,8 @@ const menuItems = [
     icon: <Settings size={20} />,
     path: "/admin/settings",
     subItems: [
+      { name: "Profile Details", icon: <User size={16} />, path: "/admin/settings/profile" },
       { name: "Manage Admins", icon: <UserPlus size={16} />, path: "/admin/settings/manage" },
-      { name: "Maintenance", icon: <Hammer size={16} />, path: "/admin/settings/maintenance" },
     ],
   },
 ];
@@ -151,7 +151,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
         </nav>
 
         {/* Logout — pinned to bottom */}
-        <div className="px-4 py-4 border-t border-[var(--border)]">
+        <div className="px-4 py-4 border-t border-border">
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 p-3 rounded-xl text-slate-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/5 hover:border-red-500/20 border border-transparent transition-all duration-200 group"

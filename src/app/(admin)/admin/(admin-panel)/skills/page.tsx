@@ -2,53 +2,61 @@
 import InputWithButtons from "@/components/admin/shared/InputWithButtons";
 import ReusableTable, { TableColumn } from "@/components/admin/shared/ReusableTable";
 import { useResources } from "@/hooks/useResources";
-import { Trash2 } from "lucide-react";
+import { uploadFile } from "@/lib/storage";
+import { Trash2, Edit3 } from "lucide-react";
 
 interface TableData {
   id: string;
-  skillName: string;
+  name: string;
   category: string;
-  displayOrder: number;
-  iconUrl?: string;
+  level: number;
+  icon?: string | null;
 }
 
 interface FormData {
-  skillName: string;
+  name: string;
   category: string;
-  displayOrder: number;
-  iconUrl?: File | null;
+  level: number;
+  icon?: File | string | null;
 }
 
 const InitialState: FormData = {
-  skillName: "",
+  name: "",
   category: "",
-  displayOrder: 0,
-  iconUrl: null,
+  level: 0,
+  icon: null,
 };
 
 const Skills = () => {
   const {
     formData,
-    // setFormData,
     tableData,
     handleInputChange,
     handleFileChange,
     handleClear,
-    // handleEdit,
+    handleEdit,
     handleRemove,
-    // handleSubmit,
+    handleSubmit,
     pagination,
     handleChangePage,
     handleChangeRowsPerPage,
     isLoading,
-    // isSaving,
-    // isEditing,
+    isSaving,
+    isEditing,
   } = useResources<FormData, TableData>("skill", InitialState, "/admin/skills");
 
   const columns: TableColumn<TableData>[] = [
     { header: "Sr.", accessor: "id" },
-    { header: "Skill Icon", accessor: "iconUrl", type: "image", width: 80 },
-    { header: "Skill Name", accessor: "skillName", width: 200 },
+    {
+      header: "Skill Icon",
+      accessor: (row: TableData) => (
+        <span className="text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-600 dark:text-slate-400">
+          {row.icon || "None"}
+        </span>
+      ),
+      width: 150,
+    },
+    { header: "Skill Name", accessor: "name", width: 200 },
     {
       header: "Category",
       accessor: (row: TableData) => (
@@ -57,14 +65,20 @@ const Skills = () => {
         </span>
       ),
     },
-    { header: "Display Order", accessor: "displayOrder", width: 200 },
+    { header: "Display Order", accessor: "level", width: 200 },
     {
       header: "Actions",
       accessor: (row: TableData) => (
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={() => handleEdit(row)}
+            className="text-slate-400 dark:text-slate-500 hover:text-blue-500 dark:hover:text-blue-400 transition-colors cursor-pointer"
+          >
+            <Edit3 size={20} />
+          </button>
           <button
             onClick={() => handleRemove(row.id)}
-            className="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
+            className="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors cursor-pointer"
           >
             <Trash2 size={20} />
           </button>
@@ -74,36 +88,35 @@ const Skills = () => {
     },
   ];
 
-  // const handleForge = async () => {
-  //   if (isLoading) return;
-  //   console.log("Current Form Data:", formData);
-  //   let finalThumbnailUrl = (formData as any).thumbnail;
+  const handleForge = async () => {
+    if (isLoading || isSaving) return;
+    console.log("Current Form Data:", formData);
+    let finalIconUrl = (formData as any).icon;
 
-  //   try {
-  //     // 1. Agar thumbnail ek File object hai (matlab user ne nayi image select ki hai)
-  //     if (formData.thumbnail instanceof File) {
-  //       const uploadedUrl = await uploadFile(formData.thumbnail, "projects");
-  //       if (uploadedUrl) {
-  //         finalThumbnailUrl = uploadedUrl;
-  //       } else {
-  //         return; // Agar upload fail hua toh aage mat badho
-  //       }
-  //     }
+    try {
+      // 1. Upload new icon if it's a File object
+      if (formData.icon instanceof File) {
+        const uploadedUrl = await uploadFile(formData.icon, "skills");
+        if (uploadedUrl) {
+          finalIconUrl = uploadedUrl;
+        } else {
+          return; // Stop if upload fails
+        }
+      }
 
-  //     // 2. Final data prepare karo (technologies string/array handling)
-  //     const finalData = {
-  //       ...formData,
-  //       thumbnail: finalThumbnailUrl,
-  //     };
+      // 2. Map form data to database schema fields
+      const finalData = {
+        ...formData,
+        icon: finalIconUrl,
+        level: Number(formData.level),
+      };
 
-  //     // 3. Final call to useResources handleSubmit
-  //     handleSubmit(finalData);
-  //   } catch (error) {
-  //     console.error("Error in handleForge:", error);
-  //   }
-  // };
-
-  const handleSubmit = async () => {};
+      // 3. Submit through useResources hook
+      handleSubmit(finalData);
+    } catch (error) {
+      console.error("Error in handleForge:", error);
+    }
+  };
 
   return (
     <>
@@ -112,9 +125,9 @@ const Skills = () => {
         fields={[
           {
             label: "Skill Name",
-            name: "skillName",
+            name: "name",
             type: "text",
-            value: formData.skillName,
+            value: formData.name,
             placeholder: "e.g. React",
             required: true,
             onChange: handleInputChange,
@@ -134,38 +147,39 @@ const Skills = () => {
           },
           {
             label: "Display Order",
-            name: "displayOrder",
+            name: "level",
             type: "number",
-            value: formData.displayOrder,
+            value: formData.level,
             placeholder: "e.g. 1",
             required: true,
             onChange: handleInputChange,
           },
           {
-            label: "Skill Icon",
-            name: "iconUrl",
-            type: "file",
-            accept: "image/*",
-            onFileChange: handleFileChange,
+            label: "Skill Icon (React Icon Name)",
+            name: "icon",
+            type: "text",
+            value: formData.icon as string || "",
+            placeholder: "e.g. FaReact, SiNextdotjs",
+            onChange: handleInputChange,
           },
         ]}
         buttons={[
           {
-            text: "Forge",
-            onClick: handleSubmit,
+            text: isEditing ? "Update Skill" : "Forge Skill",
+            onClick: handleForge,
             className: "SubmitButton",
-            disabled: isLoading,
+            disabled: isLoading || isSaving,
           },
           {
             text: "Clear",
             onClick: handleClear,
             className: "ClearButton",
-            disabled: isLoading,
+            disabled: isLoading || isSaving,
           },
         ]}
       />
 
-       <div className="my-6">
+      <div className="my-6">
         <ReusableTable
           data={tableData}
           columns={columns}
@@ -173,8 +187,6 @@ const Skills = () => {
           pagination={pagination}
           onChangePage={handleChangePage}
           onChangeRowsPerPage={handleChangeRowsPerPage}
-          // showExport={true}
-          // onExportAll={handleExportAllData}
         />
       </div>
     </>

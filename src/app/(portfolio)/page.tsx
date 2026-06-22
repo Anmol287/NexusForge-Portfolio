@@ -1,41 +1,46 @@
 import { prisma } from "@/lib/prisma";
+import HeroSection from "@/components/portfolio/HeroSection";
+import ProjectsSection from "@/components/portfolio/ProjectsSection";
+import SkillsSection from "@/components/portfolio/SkillsSection";
+import JourneySection from "@/components/portfolio/JourneySection";
+import ContactSection from "@/components/portfolio/ContactSection";
+import Footer from "@/components/portfolio/Footer";
 
 export default async function Home() {
-  const projects = await prisma.project.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  // Fetch all tables concurrently on the server
+  const [profile, projects, skills, experiences, educations] = await Promise.all([
+    prisma.profile.findFirst(),
+    prisma.project.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.skill.findMany({ orderBy: { level: "asc" } }),
+    prisma.experience.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.education.findMany({ orderBy: { createdAt: "desc" } }),
+  ]);
 
-  console.log("Projects ", projects);
-  
+  // Default fallback values if database is empty/not seeded yet
+  const defaultProfile = {
+    id: "singleton",
+    name: "Anmol Kansal",
+    email: "anmol@nexusforge.dev",
+    bio: "Full-stack developer specializing in Next.js, React, and SQL. Currently building NexusForge—a high-performance portfolio engine.",
+    avatarUrl: null,
+    resumeUrl: null,
+    githubUrl: "https://github.com/kansalanmol-js",
+    linkedinUrl: "https://linkedin.com/in/anmolkansal-js",
+    twitterUrl: "https://x.com/kansalanmoljs",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const activeProfile = profile || defaultProfile;
+
   return (
-    <div className="mesh-bg min-h-[calc(100vh-64px)] w-full transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-6 py-20">
-        {/* HERO SECTION */}
-        <section className="mb-24 text-center md:text-left animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-100 dark:bg-pink-950/40 text-pink-700 dark:text-pink-400 text-xs font-semibold mb-6">
-            {"Hello, I'm Anmol Kansal"}
-          </div>
-          <h1 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tighter mb-6 leading-none bg-gradient-to-r from-slate-900 via-indigo-900 to-pink-700 dark:from-white dark:via-slate-100 dark:to-pink-500 bg-clip-text text-transparent">
-            CRAFTING <span className="italic font-light">DIGITAL</span> <br /> 
-            EXPERIENCES.
-          </h1>
-          <p className="text-slate-600 dark:text-gray-400 text-lg md:text-xl max-w-2xl leading-relaxed">
-            Full-stack developer specializing in Next.js, React, and SQL. 
-            Currently building <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-indigo-500 font-bold">NexusForge</span>—a high-performance portfolio engine.
-          </p>
-          
-          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-            <button className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold text-white bg-pink-600 hover:bg-pink-700 active:bg-pink-800 transition-all shadow-lg shadow-pink-200 dark:shadow-none cursor-pointer">
-              View Projects
-            </button>
-            <button className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold border border-gray-300 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5 transition-all text-slate-800 dark:text-slate-200 cursor-pointer">
-              Resume
-            </button>
-          </div>
-        </section>
-
-        {/* PROJECTS SECTION */}
-      </div>
+    <div className="mesh-bg w-full transition-colors duration-300">
+      <HeroSection profile={activeProfile} />
+      <ProjectsSection projects={projects} />
+      <SkillsSection skills={skills} />
+      <JourneySection experiences={experiences} educations={educations} />
+      <ContactSection email={activeProfile.email} />
+      <Footer profile={activeProfile} />
     </div>
   );
 }

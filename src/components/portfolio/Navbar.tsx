@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Sparkles, Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 
-export default function Navbar() {
+export default function Navbar({ profileName }: { profileName?: string }) {
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -27,6 +27,8 @@ export default function Navbar() {
     }
   };
 
+  const displayName = profileName ? profileName.split(" ")[0].toUpperCase() : "PORTFOLIO";
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -38,12 +40,12 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         
         {/* Logo Branding */}
-        <Link href="/" onClick={handleHomeClick} className="flex items-center gap-2.5">
-          <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-pink-500 via-rose-600 to-indigo-600 flex items-center justify-center">
-            <Sparkles size={16} className="text-white" />
+        <Link href="/" onClick={handleHomeClick} className="flex items-center gap-2 group">
+          <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-white flex items-center justify-center group-hover:rotate-12 transition-transform">
+            <span className="text-white dark:text-slate-900 font-bold text-lg leading-none">{displayName.charAt(0)}</span>
           </div>
-          <span className="font-bold text-slate-900 dark:text-white text-[16px] tracking-tight">
-            NEXUS<span className="text-pink-600 dark:text-pink-400">FORGE</span>
+          <span className="font-black text-slate-900 dark:text-white text-lg tracking-tighter">
+            {displayName}<span className="text-pink-500">.</span>
           </span>
         </Link>
 
