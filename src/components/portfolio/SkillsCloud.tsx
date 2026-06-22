@@ -98,6 +98,17 @@ function SkillBubble({ skill, idx, containerRef, dragEnabled }: { skill: SkillIt
     resumeFloating();
   };
 
+  const handleTap = () => {
+    if (!dragEnabled) {
+      // Mobile tap interaction: a fun bounce effect instead of scatter
+      controls.start({
+        scale: [1, 1.25, 1],
+        rotate: [0, -10, 10, -5, 5, 0],
+        transition: { duration: 0.5, ease: "easeInOut" }
+      });
+    }
+  };
+
   return (
     <motion.div
       drag={dragEnabled}
@@ -107,6 +118,7 @@ function SkillBubble({ skill, idx, containerRef, dragEnabled }: { skill: SkillIt
       animate={controls}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onTap={handleTap}
       whileDrag={dragEnabled ? { scale: 1.2, zIndex: 50, cursor: "grabbing" } : undefined}
       className={`group px-4 py-3 md:px-6 md:py-4 rounded-full bg-white dark:bg-slate-900/80 backdrop-blur-xl text-slate-800 dark:text-slate-200 font-bold text-sm md:text-lg flex items-center gap-2 md:gap-3 border border-slate-200 dark:border-white/10 shadow-lg shadow-slate-200/50 dark:shadow-none select-none z-10 hover:z-50 transition-colors ${
         dragEnabled ? "cursor-grab active:cursor-grabbing hover:border-pink-500/50 dark:hover:border-pink-500/50" : ""

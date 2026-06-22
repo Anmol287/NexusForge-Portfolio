@@ -44,7 +44,7 @@ export default function Navbar({ profileName }: { profileName?: string }) {
           <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-white flex items-center justify-center group-hover:rotate-12 transition-transform">
             <span className="text-white dark:text-slate-900 font-bold text-lg leading-none">{displayName.charAt(0)}</span>
           </div>
-          <span className="font-black text-slate-900 dark:text-white text-lg tracking-tighter">
+          <span className="font-black text-slate-900 dark:text-white text-lg tracking-tighter hidden md:block">
             {displayName}<span className="text-pink-500">.</span>
           </span>
         </Link>
