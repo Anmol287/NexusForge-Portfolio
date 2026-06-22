@@ -148,7 +148,7 @@ const Projects = () => {
   };
 
   return (
-    <div>
+    <>
       <h1 className="title">Projects Section</h1>
       <InputWithButtons
         fields={[
@@ -269,7 +269,7 @@ const Projects = () => {
           // onExportAll={handleExportAllData}
         />
       </div>
-    </div>
+    </>
   );
 };
 

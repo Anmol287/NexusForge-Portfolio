@@ -110,7 +110,7 @@ function ReusableTable<T>({
         </div>
       )}
 
-      <div style={{ height: gridHeight, width: "100%" }} className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border)] overflow-hidden transition-all duration-300 shadow-sm dark:shadow-none">
+      <div style={{ height: gridHeight, width: "100%" }} className="bg-(--card-bg) rounded-2xl border border-border overflow-hidden transition-all duration-300 shadow-sm dark:shadow-none">
         <DataGrid
           rows={data.map((item, index) => ({ ...item, id: keyExtractor(item, index) }))}
           columns={gridColumns}
@@ -134,11 +134,12 @@ function ReusableTable<T>({
             backgroundColor: "transparent",
             // 1. Header Styling (Ultra Clean)
             "& .MuiDataGrid-columnHeaders": {
-              backgroundColor: "var(--card-bg)",
-              borderBottom: "1px solid var(--border)",
+              backgroundColor: "var(--card-bg) !important",
+              borderBottom: "1px solid var(--border) !important",
               minHeight: "56px !important",
             },
             "& .MuiDataGrid-columnHeader": {
+              backgroundColor: "transparent !important",
               color: "var(--foreground)", // Theme color
               opacity: 0.6,
               fontSize: "11px",
@@ -146,8 +147,14 @@ function ReusableTable<T>({
               textTransform: "uppercase",
               letterSpacing: "0.1em",
             },
+            "& .MuiDataGrid-columnHeadersInner": {
+              backgroundColor: "transparent !important",
+            },
             "& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within": {
               outline: "none",
+            },
+            "& .MuiDataGrid-columnSeparator": {
+              display: "none !important",
             },
 
             // 2. Cell & Row Styling
@@ -189,7 +196,7 @@ function ReusableTable<T>({
             // 4. Footer & Pagination
             "& .MuiDataGrid-footerContainer": {
               borderTop: "1px solid var(--border)",
-              backgroundColor: "var(--footer-bg)",
+              backgroundColor: "var(--card-bg)",
               minHeight: "48px !important",
             },
             "& .MuiTablePagination-root": {
@@ -211,6 +218,22 @@ function ReusableTable<T>({
             "& .blurred-cell:hover": {
               filter: "blur(0)",
               opacity: 1,
+            },
+
+            // 6. Overlay & Empty State Styling
+            "& .MuiDataGrid-overlay": {
+              backgroundColor: "transparent !important",
+              color: "var(--foreground) !important",
+              opacity: 0.6,
+            },
+            "& .MuiDataGrid-overlayWrapper": {
+              backgroundColor: "transparent !important",
+            },
+            "& .MuiDataGrid-overlayWrapperInner": {
+              backgroundColor: "transparent !important",
+            },
+            "& .MuiDataGrid-virtualScroller": {
+              backgroundColor: "transparent !important",
             },
 
             // Scrollbar Customization

@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   Cpu, FolderKanban, LayoutDashboard, MessageSquare,
   Settings, UserPlus, Hammer, ChevronDown, LogOut,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { signOut } from "next-auth/react";
@@ -12,9 +13,10 @@ import { signOut } from "next-auth/react";
 
 const menuItems = [
   { name: "Dashboard", icon: <LayoutDashboard size={20} />, path: "/admin/dashboard" },
+  { name: "Career Hub", icon: <FileText size={20} />, path: "/admin/career-hub" },
   { name: "Projects", icon: <FolderKanban size={20} />, path: "/admin/projects" },
   { name: "Skills", icon: <Cpu size={20} />, path: "/admin/skills" },
-  { name: "Messages", icon: <MessageSquare size={20} />, path: "/admin/messages" },
+  { name: "Inquiries", icon: <MessageSquare size={20} />, path: "/admin/inquiries" },
   {
     name: "Settings",
     icon: <Settings size={20} />,
@@ -62,7 +64,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
       <aside
         className={`
           fixed md:sticky top-0 z-40 h-screen w-64
-          flex flex-col bg-[var(--card-bg)] border-r border-[var(--border)]
+          flex flex-col bg-[--card-bg] border-r border-border
           transition-all duration-300 ease-in-out
           ${open ? "translate-x-0" : "-translate-x-full"}
           md:translate-x-0 md:top-16 md:h-[calc(100vh-64px)]
@@ -70,7 +72,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
         `}
       >
         {/* Logo — only visible on mobile (desktop has it in Navbar) */}
-        <div className="px-6 py-5 border-b border-[var(--border)] md:hidden">
+        <div className="px-6 py-5 border-b border-border md:hidden">
           <h2 className="text-xl font-black tracking-tighter text-slate-900 dark:text-white uppercase">
             Nexus<span className="text-blue-500">Forge</span>
           </h2>

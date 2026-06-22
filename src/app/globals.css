@@ -7,7 +7,7 @@
   --background: #f8fafc;
   --foreground: #0f172a;
   --border: #e2e8f0;
-  --card-bg: #ffffff;
+  --card-bg: #f8fafc;
   --hover-bg: rgba(15, 23, 42, 0.04);
   --footer-bg: #f1f5f9;
 }
@@ -16,8 +16,8 @@
   --background: #06090e;
   --foreground: #f8fafc;
   --border: #1e293b;
-  --card-bg: #0a0a0a;
-  --hover-bg: rgba(248, 250, 252, 0.04);
+  --card-bg: #06090e;
+  --hover-bg: rgba(255, 255, 255, 0.15);
   --footer-bg: #050505;
 }
 
@@ -92,4 +92,20 @@ body {
          transition-all duration-300
          hover:border-slate-400 dark:hover:border-white/50 hover:text-slate-900 dark:hover:text-white
          active:opacity-80;
+}
+
+/* Premium Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
