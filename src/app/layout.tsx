@@ -9,12 +9,12 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "NexusForge | Anmol's Portfolio",
+    default: "Anmol's Portfolio",
     template: "%s | NexusForge",
   },
   description: "Next-gen Portfolio with Advanced CMS, built by Anmol.",
   icons: {
-    icon: "/favicon.ico",
+    icon: "/a.png",
   },
 };
 
