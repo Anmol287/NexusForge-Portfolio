@@ -6,6 +6,8 @@ import JourneySection from "@/components/portfolio/JourneySection";
 import ContactSection from "@/components/portfolio/ContactSection";
 import Footer from "@/components/portfolio/Footer";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   // Fetch all tables concurrently on the server
   const [profile, projects, skills, experiences, educations] = await Promise.all([
@@ -20,7 +22,7 @@ export default async function Home() {
   const defaultProfile = {
     id: "singleton",
     name: "Anmol Kansal",
-    email: "anmol@nexusforge.dev",
+    email: "anmolkansal287@gmail.com",
     bio: "Full-stack developer specializing in Next.js, React, and SQL. Currently building NexusForge—a high-performance portfolio engine.",
     avatarUrl: null,
     resumeUrl: null,
